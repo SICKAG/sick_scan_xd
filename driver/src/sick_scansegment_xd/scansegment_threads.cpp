@@ -1,57 +1,28 @@
-/*
- * @brief scansegement_threads runs all threads to receive, convert and publish scan data for the sick 3D lidar multiScan136.
+
+/**
+ * @file scansegment_threads.cpp
+ * @brief Implements the threads for receiving, converting, and publishing
+ *        scan data from SICK 3D LiDAR sensors.
  *
- * Copyright (C) 2022 Ing.-Buero Dr. Michael Lehning, Hildesheim
- * Copyright (C) 2022 SICK AG, Waldkirch
+ * Copyright (C) 2022-2026, SICK AG, Waldkirch
+ * Copyright (C) 2022-2026, Ing.-Buero Dr. Michael Lehning, Hildesheim
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *       http://www.apache.org/licenses/LICENSE-2.0
+ *     http://www.apache.org/licenses/LICENSE-2.0
  *
- *   Unless required by applicable law or agreed to in writing, software
- *   distributed under the License is distributed on an "AS IS" BASIS,
- *   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *   See the License for the specific language governing permissions and
- *   limitations under the License.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- *     * Redistributions of source code must retain the above copyright
- *       notice, this list of conditions and the following disclaimer.
- *     * Redistributions in binary form must reproduce the above copyright
- *       notice, this list of conditions and the following disclaimer in the
- *       documentation and/or other materials provided with the distribution.
- *     * Neither the name of SICK AG nor the names of its
- *       contributors may be used to endorse or promote products derived from
- *       this software without specific prior written permission
- *     * Neither the name of Ing.-Buero Dr. Michael Lehning nor the names of its
- *       contributors may be used to endorse or promote products derived from
- *       this software without specific prior written permission
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
- * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
- * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
- * POSSIBILITY OF SUCH DAMAGE.
- *
- *      Authors:
- *         Michael Lehning <michael.lehning@lehning.de>
- *
- *  Copyright 2022 SICK AG
- *  Copyright 2022 Ing.-Buero Dr. Michael Lehning
- *
+ * @date 2022 (original), November 2026 (updated)
+ * @author Michael Lehning <michael.lehning@lehning.de>
  */
+
 #include "sick_scansegment_xd/scansegment_threads.h"
 #include "sick_scansegment_xd/udp_sockets.h"
 #include "sick_scansegment_xd/compact_parser.h"
@@ -362,7 +333,7 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
             }
         }
 
-        if (!sopas_tcp->getListenOnlyMode())
+        if (sopas_tcp && !sopas_tcp->getListenOnlyMode())
         {
             // picoScan150 only: optionally configure compact telegram serialization content
             // m_config.scanner_type == SICK_SCANNER_PICOSCAN_NAME
@@ -391,7 +362,7 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
         // Send SOPAS start command
         if(sopas_tcp && sopas_service && m_config.send_sopas_start_stop_cmd)
         {
-            if (sopas_tcp->isConnected())
+            if (sopas_tcp && sopas_tcp->isConnected())
             {
                 sopas_service->sendAuthorization();//(m_config.client_authorization_pw);
                 if (!sopas_service->sendMultiScanStartCmd(m_config.udp_receiver_ip, m_config.udp_port, m_config.scanner_type, m_config.scandataformat, m_config.imu_enable, m_config.imu_udp_port, 
@@ -403,7 +374,7 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
             else
             {
               // Suppress the warning in listen-only mode; otherwise, display it.
-              if (!sopas_tcp->getListenOnlyMode())
+              if (sopas_tcp && !sopas_tcp->getListenOnlyMode())
               {
                 ROS_ERROR_STREAM("## ERROR sick_scansegment_xd: no sopas tcp connection, startup sequence not sent, receiving scan data may fail.");
               }
@@ -419,7 +390,7 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
         s_sopas_service = sopas_service;
         // Wait for first udp message with initial timeout after start in milliseconds, default: 60*1000
         fifo_timestamp fifo_timestamp_start = fifo_clock::now();
-        while(getRunScansegmentThread() && rosOk() && sopas_tcp->isConnected() 
+        while(getRunScansegmentThread() && rosOk()
             && udp_receiver->Fifo()->TotalMessagesPushed() <= 1 
             && udp_receiver->Fifo()->Seconds(fifo_timestamp_start, fifo_clock::now()) <= 1.0e-3 * m_config.udp_timeout_ms_initial)
         {
@@ -428,10 +399,10 @@ bool sick_scansegment_xd::MsgPackThreads::runThreadCb(void)
         // Monitor udp packets with timeout for udp messages in milliseconds, default: 10*1000
         while(getRunScansegmentThread() && rosOk())
         {
-            if (!sopas_tcp->isConnected())
+            if (sopas_tcp && !sopas_tcp->isConnected())
             {
               // Suppress the warning in listen-only mode; otherwise, display it.
-              if (!sopas_tcp->getListenOnlyMode())
+              if (sopas_tcp && !sopas_tcp->getListenOnlyMode())
               {
                 ROS_ERROR_STREAM("## ERROR sick_scansegment_xd: sopas tcp connection lost, stop and reconnect...");
                 break;
