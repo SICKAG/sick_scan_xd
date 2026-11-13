@@ -32,7 +32,7 @@ class SickScanXdSimuConfig:
         self.log_folder = f"./log/sick_scan_xd_simu/{simu_start_time.strftime('%Y%m%d_%H%M%S')}"
         parser = argparse.ArgumentParser(description="Run a sick_scan_xd simulation")
         parser.add_argument('--os', type=str, help="OS (linux or windows)", default=os_name, choices=["linux", "windows"])
-        parser.add_argument('--ros', type=str, help="ROS version (none, noetic, foxy or humble)", default="noetic", choices=["none", "noetic", "foxy", "humble"])
+        parser.add_argument('--ros', type=str, help="ROS version (none, noetic, foxy, humble or lyrical)", default="noetic", choices=["none", "noetic", "foxy", "humble", "lyrical"])
         parser.add_argument('--api', type=str, help="C++ or Python API if ros version is none", default="", choices=["", "none", "cpp", "python"])
         parser.add_argument('--cfg', type=str, help="configuration file", default=self.config_file)
         parser.add_argument('--log_folder', type=str, help="log folder", default=self.log_folder)
@@ -161,7 +161,7 @@ class SickScanXdSimuConfig:
             for sick_scan_xd_imu_topic in sick_scan_xd_imu_topics:
                 self.sick_scan_xd_imu_topics.append(sick_scan_xd_imu_topic)
 
-        elif self.ros_version == "foxy" or self.ros_version == "humble":
+        elif self.ros_version in ("foxy", "humble", "lyrical"):
 
             if self.os_name == "windows":
                 self.cmd_init.append(f"call .\\install\\setup.bat")
