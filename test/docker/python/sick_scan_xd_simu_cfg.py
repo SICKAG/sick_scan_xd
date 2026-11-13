@@ -231,3 +231,4 @@ class SickScanXdSimuConfig:
         """
         self.error_messages.append(error_msg)
         print(error_msg)
+

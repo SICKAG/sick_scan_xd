@@ -28,7 +28,7 @@ try:
     from rclpy.node import Node
     from sensor_msgs.msg import PointCloud2, PointField, LaserScan, Imu
     ros2_found = True
-    ros2_supported_versions = [ "foxy", "humble" ]
+    ros2_supported_versions = [ "foxy", "humble", "lyrical" ]
 except (ModuleNotFoundError, ImportError) as exc:
     ros2_found = False
 
