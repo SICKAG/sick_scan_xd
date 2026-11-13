@@ -177,8 +177,17 @@ class SickScanXdSimuConfig:
                 self.cmd_rviz.append(f"{sleep_exe} 1")
 
             for arg_sick_scan_xd_launch in args_sick_scan_xd_launch:
-                arg_sick_scan_xd_launch = arg_sick_scan_xd_launch.replace(".launch", ".launch.py")
-                self.cmd_sick_scan_xd.append(f"ros2 launch sick_scan_xd {arg_sick_scan_xd_launch}")
+                if arg_sick_scan_xd_launch.startswith("sick_generic_caller "):
+                    self.cmd_sick_scan_xd.append(
+                        f"ros2 run sick_scan_xd {arg_sick_scan_xd_launch}"
+                    )
+                else:
+                    arg_sick_scan_xd_launch = arg_sick_scan_xd_launch.replace(
+                        ".launch", ".launch.py"
+                    )
+                    self.cmd_sick_scan_xd.append(
+                        f"ros2 launch sick_scan_xd {arg_sick_scan_xd_launch}"
+                    )
             if len(self.cmd_sick_scan_xd) < 1:
                 self.appendErrorMessage(f"## ERROR SickScanXdSimuConfig: sick_scan_xd launch parameter not configured, check configuration file \"{self.config_file}\"")
 
