@@ -1126,6 +1126,12 @@ bool sick_scansegment_xd::CompactDataParser::Parse(const ScanSegmentParserConfig
             result.timestamp_sec = pll_sec;
             result.timestamp_nsec = pll_nsec;
         }
+        else
+        {
+            // PLL not (re-)initialized: use the receive time, not the sensor ticks since power-on.
+            result.timestamp_sec = static_cast<uint32_t>(systemtime_seconds);
+            result.timestamp_nsec = systemtime_nanoseconds;
+        }
     }
     result.timestamp = sick_scansegment_xd::Timestamp(result.timestamp_sec, result.timestamp_nsec);
 
